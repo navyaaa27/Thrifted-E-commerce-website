@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cart ✦ StyleSnap</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .cart-wrapper {
+            display: flex;
+            gap: 40px;
+            margin-top: 40px;
+        }
+        .cart-items {
+            flex: 2;
+        }
+        .cart-summary {
+            flex: 1;
+            background: var(--color-mint);
+            padding: 30px;
+            border: var(--border-thick);
+            box-shadow: var(--shadow-retro);
+            height: fit-content;
+        }
+        .cart-item {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            border: var(--border-thick);
+            background: var(--color-white);
+            margin-bottom: 20px;
+            align-items: center;
+        }
+        .cart-item img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border: var(--border-thick);
+        }
+        .qty-controls button {
+            background: var(--color-pink);
+            border: 2px solid #000;
+            padding: 5px 10px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .remove-btn {
+            background: transparent;
+            border: none;
+            color: red;
+            font-weight: bold;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+        @media (max-width: 768px) {
+            .cart-wrapper { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container main-layout">
+        <h1 class="font-abril mt-4">Your Bag 🛍️</h1>
+        
+        <div class="cart-wrapper">
+            <div class="cart-items" id="cart-items-container">
+                <!-- JS Inject -->
+            </div>
+            
+            <div class="cart-summary">
+                <h2 class="font-abril mb-4">Summary</h2>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-weight:bold;">
+                    <span>Subtotal</span>
+                    <span id="cart-subtotal">$0.00</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 20px; font-weight:bold;">
+                    <span>Shipping</span>
+                    <span>$5.00</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 30px; font-size: 1.5rem; font-weight:800; border-top: 2px dashed #000; padding-top: 10px;">
+                    <span>Total</span>
+                    <span id="cart-total">$0.00</span>
+                </div>
+                
+                <a href="checkout" class="btn-retro" style="width: 100%; text-align:center;">Proceed to Checkout</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        const renderCartPage = () => {
+            const cart = window.app.getCart();
+            const container = document.getElementById('cart-items-container');
+            const subtotalEl = document.getElementById('cart-subtotal');
+            const totalEl = document.getElementById('cart-total');
+            
+            if(cart.length === 0) {
+                container.innerHTML = "<h3>Your bag is empty.</h3><a href='shop' class='btn-retro mt-4'>Go Shopping</a>";
+                document.querySelector('.cart-summary').style.display = 'none';
+                return;
+            }
+            
+            let subtotal = 0;
+            container.innerHTML = cart.map((item, index) => {
+                subtotal += item.product.price * item.qty;
+                return `
+                <div class="cart-item">
+                    <img src="${item.product.image}" alt="">
+                    <div style="flex:1;">
+                        <h3 class="font-abril">${item.product.name}</h3>
+                        <p style="margin:5px 0;">Size: <strong>${item.size}</strong></p>
+                        <p class="remove-btn" onclick="removeItem(${index})">Remove</p>
+                    </div>
+                    <div class="qty-controls">
+                        <button onclick="changeQty(${index}, -1)">-</button>
+                        <span style="font-weight:bold; margin: 0 10px;">${item.qty}</span>
+                        <button onclick="changeQty(${index}, 1)">+</button>
+                    </div>
+                    <div style="font-weight:800; font-size:1.2rem;">
+                        ${window.app.formatPrice(item.product.price * item.qty)}
+                    </div>
+                </div>
+                `;
+            }).join('');
+            
+            subtotalEl.textContent = window.app.formatPrice(subtotal);
+            totalEl.textContent = window.app.formatPrice(subtotal + 5.00);
+        };
+        
+        window.changeQty = (idx, step) => {
+            const cart = window.app.getCart();
+            cart[idx].qty += step;
+            if(cart[idx].qty <= 0) cart.splice(idx, 1);
+            window.app.saveCart(cart);
+            renderCartPage();
+        };
+        
+        window.removeItem = (idx) => {
+            const cart = window.app.getCart();
+            cart.splice(idx, 1);
+            window.app.saveCart(cart);
+            renderCartPage();
+        }
+
+        document.addEventListener('DOMContentLoaded', renderCartPage);
+    </script>
+</body>
+</html>

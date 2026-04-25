@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product ✦ StyleSnap</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .product-split {
+            display: flex;
+            gap: 40px;
+            margin-top: 40px;
+        }
+        .product-image-container {
+            flex: 1;
+        }
+        .product-image {
+            width: 100%;
+            height: auto;
+            border: var(--border-thick);
+            box-shadow: var(--shadow-retro);
+            border-radius: 10px;
+        }
+        .product-details {
+            flex: 1;
+            background: var(--color-white);
+            padding: 30px;
+            border: var(--border-thick);
+            box-shadow: var(--shadow-retro);
+            border-radius: 10px;
+        }
+        .size-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .size-btn {
+            border: 2px solid var(--color-black);
+            background: var(--color-cream);
+            padding: 10px 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .size-btn.active {
+            background: var(--color-mint);
+            box-shadow: inset 2px 2px 0 #000;
+        }
+        @media (max-width: 768px) {
+            .product-split { flex-direction: column; }
+        }
+        
+        /* Modal for Quiz */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: var(--color-pink);
+            padding: 30px;
+            border: var(--border-thick);
+            box-shadow: var(--shadow-retro);
+            border-radius: 20px;
+            width: 400px;
+            max-width: 90%;
+            text-align: center;
+        }
+        .modal input, .modal select {
+            width: 90%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 2px solid #000;
+            font-family: var(--font-body);
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container main-layout" id="product-container">
+        <!-- Rendered by JS -->
+    </div>
+
+    <!-- AI Size Quiz Modal -->
+    <div id="size-modal" class="modal">
+        <div class="modal-content">
+            <h2 class="font-abril mb-4">AI Size Recommender ✨</h2>
+            <input type="text" id="sm-height" placeholder="Height (e.g., 5'4)"/>
+            <input type="text" id="sm-weight" placeholder="Weight (e.g., 130 lbs)"/>
+            <select id="sm-bodytype">
+                <option value="Curvy">Curvy</option>
+                <option value="Slim">Slim</option>
+                <option value="Athletic">Athletic</option>
+            </select>
+            <select id="sm-fit">
+                <option value="Oversized">Oversized / Loose</option>
+                <option value="Fitted">Fitted / Tight</option>
+            </select>
+            <br>
+            <button class="btn-retro" id="btn-submit-size" style="background:var(--color-mint); margin-top: 10px;">Ask Claude</button>
+            <button class="btn-retro" onclick="document.getElementById('size-modal').style.display='none'" style="background:var(--color-cream); margin-top: 10px;">Cancel</button>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const productId = urlParams.get('id');
+            const product = window.appData.products.find(p => p.id === productId);
+            const container = document.getElementById('product-container');
+            
+            if(!product) {
+                container.innerHTML = '<h1 class="text-center mt-4">Product Not Found :(</h1><div class="text-center"><a href="shop">Go Back Shop</a></div>';
+                return;
+            }
+
+            // Create main UI
+            container.innerHTML = `
+                <div class="product-split">
+                    <div class="product-image-container">
+                        <img src="${product.image}" id="main-image" class="product-image" alt="${product.name}">
+                    </div>
+                    
+                    <div class="product-details">
+                        <p style="font-family: var(--font-heading-accent); font-size:1.2rem; color: #ff3377; margin-bottom: 5px;">${product.vibe} ✦</p>
+                        <h1 class="font-abril" style="font-size: 3rem; margin-bottom: 10px;">${product.name}</h1>
+                        <h2 style="font-weight: 800; font-size: 2rem; margin-bottom: 20px;">${window.app.formatPrice(product.price)}</h2>
+                        
+                        <p style="font-size: 1.1rem; line-height: 1.6; margin-bottom: 20px;">${product.description}</p>
+                        
+                        <div style="margin-bottom: 20px;">
+                            <strong>Select Size:</strong>
+                            <div class="size-selector mt-4" id="size-selector">
+                                ${product.sizes.map((s,i) => `<button class="size-btn ${i===0?'active':''}" data-size="${s}">${s}</button>`).join('')}
+                            </div>
+                            <button id="btn-open-size" class="btn-retro" style="font-size: 0.9rem; padding: 5px 12px; background: var(--color-lavender);">🤖 AI Size Recommendation</button>
+                        </div>
+                        
+                        <div id="ai-size-result" class="ai-bubble" style="display: none;"></div>
+
+                        <button id="btn-add-cart" class="btn-retro" style="width: 100%; font-size: 1.3rem; padding: 15px; margin-bottom: 20px;">Drop In Cart 🛒</button>
+                        
+                        <div style="border-top: 2px dashed var(--color-black); padding-top: 20px;">
+                            <button id="btn-suggest-outfit" class="btn-retro" style="background: var(--color-pink); width: 100%;">✦ Style This Item (AI)</button>
+                            <div id="ai-outfit-result" class="ai-bubble" style="display: none; background:var(--color-cream); font-family:var(--font-heading-accent);"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Size Selection Logic
+            let selectedSize = product.sizes[0];
+            document.querySelectorAll('.size-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+                    e.target.classList.add('active');
+                    selectedSize = e.target.dataset.size;
+                });
+            });
+
+            // Add to Cart
+            document.getElementById('btn-add-cart').addEventListener('click', () => {
+                window.app.addToCart(product, selectedSize);
+                alert(`Added ${product.name} (${selectedSize}) to cart!`);
+            });
+
+            // AI Size Logic
+            const sizeModal = document.getElementById('size-modal');
+            const sizeResultBox = document.getElementById('ai-size-result');
+            document.getElementById('btn-open-size').addEventListener('click', () => sizeModal.style.display = 'flex');
+            
+            document.getElementById('btn-submit-size').addEventListener('click', async () => {
+                sizeModal.style.display = 'none';
+                sizeResultBox.style.display = 'block';
+                sizeResultBox.innerHTML = "<em>Claude is measuring... 📏</em>";
+                
+                const h = document.getElementById('sm-height').value;
+                const w = document.getElementById('sm-weight').value;
+                const b = document.getElementById('sm-bodytype').value;
+                const f = document.getElementById('sm-fit').value;
+                
+                const res = await window.claudeApi.recommendSize(h, w, b, f);
+                sizeResultBox.innerHTML = res ? `<strong>Claude says:</strong> ${res}` : "<strong>Error:</strong> Please check logic or API Key.";
+            });
+
+            // AI Outfit Logic
+            const outfitResultBox = document.getElementById('ai-outfit-result');
+            document.getElementById('btn-suggest-outfit').addEventListener('click', async () => {
+                outfitResultBox.style.display = 'block';
+                outfitResultBox.innerHTML = "<em>Styling a look... 👗✨</em>";
+                
+                const res = await window.claudeApi.suggestOutfits(product.name, product.vibe);
+                outfitResultBox.innerHTML = res ? res.replace(/\n/g, '<br>') : "<strong>Error:</strong> Please check logic or API Key.";
+            });
+
+        });
+    </script>
+</body>
+</html>

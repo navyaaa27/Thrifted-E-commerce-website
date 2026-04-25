@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StyleSnap ✦ Vintage E-Commerce</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .hero {
+            background-color: var(--color-pink);
+            background-image: radial-gradient(var(--color-mint) 2px, transparent 2px);
+            background-size: 30px 30px;
+            padding: 80px 20px;
+            text-align: center;
+            border-bottom: var(--border-thick);
+        }
+        .hero h1 {
+            font-size: 4rem;
+            text-shadow: 4px 4px 0px var(--color-white);
+            transform: rotate(-2deg);
+            margin-bottom: 20px;
+        }
+        .vibe-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+        }
+        .vibe-card {
+            border: var(--border-thick);
+            padding: 40px 20px;
+            text-align: center;
+            font-family: var(--font-heading-main);
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            color: var(--color-black);
+            box-shadow: var(--shadow-retro);
+        }
+        .vibe-card:hover {
+            transform: scale(1.05);
+            box-shadow: var(--shadow-hover);
+        }
+        .vibe-coquette { background: var(--color-pink); }
+        .vibe-y2k { background: var(--color-lavender); }
+        .vibe-grunge { background: var(--color-black); color: var(--color-white); }
+        .vibe-cottagecore { background: var(--color-mint); }
+    </style>
+</head>
+<body>
+
+    <div class="marquee-wrapper">
+        <div class="marquee-content">
+            <span class="marquee-item">✦ new arrivals ✦</span>
+            <span class="marquee-item">vintage finds ❀</span>
+            <span class="marquee-item">shop your vibe 💿</span>
+            <span class="marquee-item">✦ 10% off code: Y2K ✦</span>
+            <span class="marquee-item">✦ new arrivals ✦</span>
+            <span class="marquee-item">vintage finds ❀</span>
+            <span class="marquee-item">shop your vibe 💿</span>
+        </div>
+    </div>
+
+    <section class="hero">
+        <h1 class="font-abril">Shop Your Vibe ✦</h1>
+        <p class="font-pacifico" style="font-size: 1.5rem; margin-bottom: 30px;">curated vintage finds for the main character.</p>
+        <a href="shop" class="btn-retro">Shop Now</a>
+    </section>
+
+    <div class="main-layout container">
+        <h2 class="font-abril text-center mt-4" style="font-size: 3rem;">Pick Your Aesthetic <span class="deco-star">✦</span></h2>
+        
+        <div class="vibe-cards mb-4">
+            <a href="shop?vibe=Coquette" class="vibe-card vibe-coquette">Coquette 🎀</a>
+            <a href="shop?vibe=Y2K" class="vibe-card vibe-y2k">Y2K 💿</a>
+            <a href="shop?vibe=Grunge" class="vibe-card vibe-grunge">Grunge 🖤</a>
+            <a href="shop?vibe=Cottagecore" class="vibe-card vibe-cottagecore">Cottagecore 🌿</a>
+        </div>
+
+        <section class="py-4">
+            <h2 class="font-abril text-center mb-4" style="font-size: 2.5rem;">Featured Drops</h2>
+            <div id="featured-grid" class="product-grid">
+                <!-- Injected via JS -->
+            </div>
+        </section>
+
+        <section class="bg-checkered py-8 mt-4 text-center" style="border: var(--border-thick); border-radius: 20px;">
+            <h2 class="font-abril" style="font-size: 2.5rem; background: var(--color-white); display: inline-block; padding: 10px 20px; border: var(--border-thick); transform: rotate(2deg);">Don't know your vibe?</h2>
+            <br><br>
+            <a href="quiz" class="btn-retro" style="background: var(--color-lavender);">Take the AI Style Quiz ✨</a>
+        </section>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const grid = document.getElementById('featured-grid');
+            // Take first 4 products
+            const featured = window.appData.products.slice(0, 4);
+            
+            grid.innerHTML = featured.map(p => `
+                <div class="polaroid-card">
+                    <div class="polaroid-img-wrapper">
+                        <img src="${p.image}" alt="${p.name}">
+                    </div>
+                    <div class="polaroid-card-title">${p.name}</div>
+                    <div class="polaroid-card-footer">
+                        <span class="polaroid-card-price">${window.app.formatPrice(p.price)}</span>
+                        <a href="product?id=${p.id}" class="btn-retro" style="font-size: 0.8rem; padding: 6px 12px;">View</a>
+                    </div>
+                </div>
+            `).join('');
+        });
+    </script>
+</body>
+</html>

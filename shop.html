@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop ✦ StyleSnap</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .shop-container {
+            display: flex;
+            gap: 30px;
+            margin-top: 40px;
+        }
+        .sidebar {
+            flex: 0 0 250px;
+            background: var(--color-lavender);
+            border: var(--border-thick);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: var(--shadow-retro);
+            height: fit-content;
+        }
+        .shop-main {
+            flex: 1;
+        }
+        .filter-group {
+            margin-bottom: 20px;
+        }
+        .filter-group h3 {
+            font-family: var(--font-heading-accent);
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+        .filter-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        @media (max-width: 768px) {
+            .shop-container { flex-direction: column; }
+            .sidebar { flex: none; width: auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container shop-container main-layout">
+        <aside class="sidebar">
+            <h2 class="font-abril mb-4" style="font-size: 2rem;">Filters ❀</h2>
+            
+            <div class="filter-group">
+                <h3>By Vibe</h3>
+                <label class="filter-label"><input type="radio" name="vibe" value="All" checked> All Vibes</label>
+                <label class="filter-label"><input type="radio" name="vibe" value="Coquette"> Coquette 🎀</label>
+                <label class="filter-label"><input type="radio" name="vibe" value="Y2K"> Y2K 💿</label>
+                <label class="filter-label"><input type="radio" name="vibe" value="Grunge"> Grunge 🖤</label>
+                <label class="filter-label"><input type="radio" name="vibe" value="Cottagecore"> Cottagecore 🌿</label>
+            </div>
+            
+            <div class="filter-group">
+                <h3>Sort By</h3>
+                <select id="sort-select" style="width:100%; padding: 8px; border:var(--border-thick); font-weight:bold; font-family:var(--font-body);">
+                    <option value="pop">Most Popular</option>
+                    <option value="low">Price: Low to High</option>
+                    <option value="high">Price: High to Low</option>
+                </select>
+            </div>
+        </aside>
+
+        <div class="shop-main">
+            <h1 class="font-abril" style="font-size: 3rem; margin-bottom: 20px;" id="shop-title">Shop All</h1>
+            <div id="shop-grid" class="product-grid">
+                <!-- Injected via JS -->
+            </div>
+            
+            <div id="no-results" style="display:none; text-align:center; padding: 40px; font-size:1.5rem; font-family:var(--font-heading-accent);">
+                No pieces found for this vibe. 😢
+            </div>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const grid = document.getElementById('shop-grid');
+            const noResults = document.getElementById('no-results');
+            const title = document.getElementById('shop-title');
+            
+            // Check URL for vibe param
+            const urlParams = new URLSearchParams(window.location.search);
+            const initVibe = urlParams.get('vibe');
+            if(initVibe) {
+                const radio = document.querySelector(`input[name="vibe"][value="${initVibe}"]`);
+                if(radio) radio.checked = true;
+            }
+            
+            const renderProducts = () => {
+                const selectedVibe = document.querySelector('input[name="vibe"]:checked').value;
+                const sortPref = document.getElementById('sort-select').value;
+                
+                title.textContent = selectedVibe === 'All' ? 'Shop All' : `Shop ${selectedVibe}`;
+                
+                let filtered = window.appData.products;
+                if(selectedVibe !== 'All') {
+                    filtered = filtered.filter(p => p.vibe === selectedVibe);
+                }
+                
+                if(sortPref === 'low') {
+                    filtered.sort((a,b) => a.price - b.price);
+                } else if(sortPref === 'high') {
+                    filtered.sort((a,b) => b.price - a.price);
+                }
+                
+                if(filtered.length === 0) {
+                    grid.innerHTML = '';
+                    noResults.style.display = 'block';
+                    return;
+                }
+                
+                noResults.style.display = 'none';
+                grid.innerHTML = filtered.map(p => `
+                    <div class="polaroid-card">
+                        <div class="polaroid-img-wrapper" style="height: 200px;">
+                            <img src="${p.image}" alt="${p.name}">
+                        </div>
+                        <div class="polaroid-card-title" style="font-size:1.2rem;">${p.name}</div>
+                        <p style="margin: 0; font-size:0.9rem; color:#666;">${p.vibe}</p>
+                        <div class="polaroid-card-footer">
+                            <span class="polaroid-card-price">${window.app.formatPrice(p.price)}</span>
+                            <a href="product?id=${p.id}" class="btn-retro" style="font-size: 0.8rem; padding: 6px 12px; background:var(--color-pink);">View</a>
+                        </div>
+                    </div>
+                `).join('');
+            };
+
+            // Event Listeners
+            document.querySelectorAll('input[name="vibe"]').forEach(r => r.addEventListener('change', renderProducts));
+            document.getElementById('sort-select').addEventListener('change', renderProducts);
+            
+            // Initial render
+            renderProducts();
+        });
+    </script>
+</body>
+</html>

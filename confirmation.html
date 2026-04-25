@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Confirmed ✦ StyleSnap</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .conf-box {
+            max-width: 500px;
+            margin: 60px auto;
+            background: var(--color-white);
+            border: var(--border-thick);
+            padding: 40px;
+            box-shadow: var(--shadow-retro);
+            text-align: center;
+            transform: rotate(-1deg);
+        }
+        .receipt {
+            font-family: monospace;
+            background: #fffdf5;
+            padding: 20px;
+            border: 1px dashed #000;
+            margin: 20px 0;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <div class="container main-layout">
+        <div class="conf-box">
+            <h1 class="font-abril" style="color: var(--color-pink); font-size: 3rem;">YAAAS! 🎉</h1>
+            <h2 class="font-pacifico">Your order is placed.</h2>
+            
+            <div class="receipt">
+                <p>== STYLESNAP RECEIPT ==</p>
+                <p>ORDER # ${Math.floor(Math.random()*10000)}</p>
+                <p>STATUS: Serving looks</p>
+                <p>=======================</p>
+                <p>Thank you for shopping vintage.</p>
+            </div>
+            
+            <a href="shop" class="btn-retro">Keep Shopping ✦</a>
+        </div>
+    </div>
+    
+    <script src="js/app.js"></script>
+    <!-- Fire a confetti burst (naive implementation) -->
+    <script>
+        document.body.style.background = "radial-gradient(var(--color-pink) 2px, var(--color-mint) 2px)";
+        document.body.style.backgroundSize = "20px 20px";
+    </script>
+</body>
+</html>

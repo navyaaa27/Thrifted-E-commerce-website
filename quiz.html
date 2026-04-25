@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Style Quiz ✦ StyleSnap</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .quiz-container {
+            max-width: 600px;
+            margin: 40px auto;
+            background: var(--color-white);
+            padding: 40px;
+            border: var(--border-thick);
+            box-shadow: var(--shadow-retro);
+            border-radius: 20px;
+            text-align: center;
+        }
+        .quiz-option {
+            display: block;
+            margin: 10px 0;
+            padding: 15px;
+            border: var(--border-thick);
+            background: var(--color-cream);
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .quiz-option:hover {
+            transform: scale(1.02);
+            background: var(--color-lavender);
+        }
+        .quiz-option.selected {
+            background: var(--color-mint);
+            box-shadow: inset 3px 3px 0 var(--color-black);
+        }
+        .question-block {
+            display: none;
+        }
+        .question-block.active {
+            display: block;
+        }
+        #quiz-result-mag {
+            display: none;
+            background: var(--color-pink);
+            padding: 40px;
+            border: var(--border-thick);
+            box-shadow: var(--shadow-retro);
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container main-layout">
+        <h1 class="font-abril text-center mt-4">Discover Your Vibe ✨</h1>
+
+        <div class="quiz-container" id="quiz-ui">
+            <!-- Questions injected via JS -->
+        </div>
+
+        <div id="quiz-result-mag" class="container">
+            <h2 class="font-abril" style="font-size:3rem; margin-bottom: 20px;" id="res-vibe">Calculating...</h2>
+            <p id="res-desc" style="font-size:1.2rem; font-weight: bold; margin-bottom: 20px;"></p>
+            
+            <a href="shop" id="res-link" class="btn-retro">Shop Your Recommendations</a>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        const questions = [
+            { q: "Choose a weekend activity 🌸", opts: ["Picnic in a meadow", "Browsing a thrift store", "Going to a rock concert", "Watching early 2000s rom-coms"] },
+            { q: "Pick a color palette 🎨", opts: ["Pastel Pinks & Whites", "Earth Tones & Greens", "Black & Dark Red", "Hot Pink & Lime Green"] },
+            { q: "Select an accessory 💍", opts: ["Pearl necklace", "Chunky boots", "Sparkly butterfly clips", "Straw hat"] },
+            { q: "Favorite music genre? 🎶", opts: ["Indie Folk", "Punk Rock", "Classical / Bubblegum Pop", "Y2K Pop / R&B"] }
+        ];
+        
+        let answers = [];
+        let currentQ = 0;
+
+        const renderQuiz = () => {
+            const container = document.getElementById('quiz-ui');
+            if(currentQ >= questions.length) {
+                container.innerHTML = `<h2 class="font-abril mb-4">You did it!</h2><button id="btn-analyze" class="btn-retro">Reveal My Vibe 🔮</button>`;
+                document.getElementById('btn-analyze').addEventListener('click', analyzeResults);
+                return;
+            }
+            
+            const q = questions[currentQ];
+            container.innerHTML = `
+                <h2 class="font-abril mb-4">${q.q}</h2>
+                ${q.opts.map((opt, i) => `<div class="quiz-option" data-idx="${i}">${opt}</div>`).join('')}
+            `;
+            
+            document.querySelectorAll('.quiz-option').forEach(opt => {
+                opt.addEventListener('click', (e) => {
+                    answers.push(e.target.innerText);
+                    currentQ++;
+                    renderQuiz();
+                });
+            });
+        };
+
+        const analyzeResults = async () => {
+            const container = document.getElementById('quiz-ui');
+            container.innerHTML = `<h2 class="font-pacifico">Consulting the fashion oracles (Claude)... 🔮</h2>`;
+            
+            const resText = await window.claudeApi.styleQuizResult(answers);
+            if(!resText) {
+                container.innerHTML = "<h2>Oops, couldn't reach Claude. Did you set API Key in Admin?</h2>";
+                return;
+            }
+            
+            container.style.display = 'none';
+            document.getElementById('quiz-result-mag').style.display = 'block';
+            
+            // Format naive parsing
+            document.getElementById('res-desc').innerHTML = resText.replace(/\n/g, '<br>');
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderQuiz();
+        });
+    </script>
+</body>
+</html>
